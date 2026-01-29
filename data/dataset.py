@@ -163,11 +163,19 @@ class LOLv2Dataset(Dataset):
                 else:
                     # 尝试不同的命名方式
                     stem = low_img.stem
-                    for ext in ['.png', '.jpg', '.jpeg']:
-                        high_img = high_dir / (stem + ext)
-                        if high_img.exists():
-                            pairs.append((low_img, high_img))
-                            break
+                    candidates = [stem]
+                    if stem.lower().startswith('low'):
+                        candidates.append('normal' + stem[3:])
+                        candidates.append('Normal' + stem[3:])
+                    for cand in candidates:
+                        for ext in ['.png', '.jpg', '.jpeg']:
+                            high_img = high_dir / (cand + ext)
+                            if high_img.exists():
+                                pairs.append((low_img, high_img))
+                                break
+                        else:
+                            continue
+                        break
 
         return pairs
 

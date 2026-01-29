@@ -1,0 +1,75 @@
+# PCG-HVI-SGNet LOL-v2 Real 训练配置
+# 使用命令: python train/train.py --config configs/train_lolv2_real.yaml --phase 1
+
+data:
+  type: lol_v2
+  root: /mnt/wsl/wsl-data/data/LOL-v2
+  subset: real
+  crop_size: 256
+  batch_size: 24
+  num_workers: 8
+  pin_memory: false
+  use_flip: true
+  use_rotation: true
+
+model:
+  channels: [36, 36, 72, 144]
+  heads: [1, 2, 4, 8]
+  use_norm: false
+  plm_mode: fixed
+  plm_gamma: 2.2
+  ciconv_invariant: W
+  ciconv_scale: 0.0
+  structure_channels: [32, 64, 128, 256]
+  sgca_scales: [2, 3]
+  gate_kernel_size: 7
+  gate_hidden_dim: 32
+
+loss:
+  charbonnier:
+    weight: 1.0
+    eps: 1.0e-6
+  ms_ssim:
+    weight: 0.5
+    window_size: 11
+  perceptual:
+    weight: 0.01
+    layer_weights:
+      relu3_4: 1.0
+      relu4_4: 1.0
+      relu5_4: 1.0
+  hvi:
+    weight: 1.0
+    i_weight: 1.0
+    hv_weight: 1.0
+  edge:
+    weight: 50.0
+    type: laplacian
+
+train:
+  epochs: 400
+  lr: 1.0e-4
+  min_lr: 1.0e-6
+  weight_decay: 1.0e-4
+  use_amp: true
+  grad_clip: 0.01
+  log_interval: 50
+  val_interval: 1
+  save_interval: 10
+
+phase1:
+  epochs: 400
+  lr: 1.0e-4
+  description: 主干预训练，SGCA关闭
+
+phase2:
+  epochs: 200
+  lr: 5.0e-5
+  description: 引入结构注入，门控固定为1
+
+phase3:
+  epochs: 200
+  lr: 2.0e-5
+  description: 完整方案，训练门控网络
+
+save_dir: experiments

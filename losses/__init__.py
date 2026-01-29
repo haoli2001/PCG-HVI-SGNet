@@ -8,7 +8,7 @@ from .ms_ssim_loss import MS_SSIM_Loss, SSIM_Loss
 from .perceptual_loss import PerceptualLoss, VGGFeatureExtractor
 from .hvi_loss import HVILoss
 from .edge_loss import EdgeLoss
-from .loss_builder import build_loss, CombinedLoss
+from .loss_builder import build_loss, get_default_loss_config, CombinedLoss
 
 __all__ = [
     'CharbonnierLoss',
@@ -19,5 +19,6 @@ __all__ = [
     'HVILoss',
     'EdgeLoss',
     'build_loss',
+    'get_default_loss_config',
     'CombinedLoss'
 ]
